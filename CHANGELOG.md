@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 - 2026-12-12
+
+- First stable release, with the same code as 1.0.0-beta2. It now runs on a physical iPhone and Android phone in signed TestFlight and Google Play builds.
+
 ## 1.0.0-beta2 - 2026-12-12
 
 - `ControlPush::message()` builds a Firebase Cloud Messaging data message that sets a control's state from a server. An FCM push plugin such as nativephp/mobile-firebase dispatches it in the app's PHP, in the background when the app is closed.
