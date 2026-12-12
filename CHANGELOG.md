@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-12
 
-- `open` on a button opens the app at an app path, such as `'open' => '/today'`, after running the control's action. With `open`, the action is optional. On iOS the control opens the app with an App Intent, and on Android the tile opens it and collapses Quick Settings; a locked phone asks for the passcode first.
+- `open` on a button opens the app at an app path, such as `'open' => '/today'`, after running the control's action. With `open`, the action is optional. On iOS the control opens the app with an App Intent, and on Android the tile opens it and collapses Quick Settings. A locked Android phone asks for its PIN first; this is not yet verified on a passcode-protected iPhone.
 
 ## 1.0.0 - 2026-12-12
 

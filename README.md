@@ -71,7 +71,7 @@ A button with `open` opens the app at an app path. When it also has an `action`,
 ],
 ```
 
-On iOS the control opens the app and NativePHP routes to the path, as a deep link would, so route middleware runs. On Android the tile opens the app at the path and closes Quick Settings. A locked phone asks for the passcode before the app opens.
+On iOS the control opens the app and NativePHP routes to the path, as a deep link would, so route middleware runs. On Android the tile opens the app at the path and closes Quick Settings. On a locked Android phone the PIN prompt comes first. Whether a passcode-protected iPhone asks first is not yet verified.
 
 ## Handle a press
 
