@@ -21,17 +21,28 @@ enum FirstlightQuickControlStore {
     }
 
     private static let lock = NSLock()
-    private static let queueKey = "queued-presses"
+    // Namespaced: other Firstlight plugins, such as Widgets, keep their own keys in the same App Group.
+    private static let queueKey = "firstlight.quick-controls.queued-presses"
     private static let limit = 100
 
+    // beta1 kept state under state.<id> and presses under queued-presses, unprefixed. Read them
+    // once so an update keeps each toggle's value and runs presses queued before it.
+    private static let legacyQueueKey = "queued-presses"
+    private static func legacyStateKey(_ id: String) -> String { "state.\(id)" }
+
     static func value(_ id: String) -> Value {
-        guard let data = defaults.data(forKey: "state.\(id)"),
+        let key = "firstlight.quick-controls.state.\(id)"
+        if defaults.data(forKey: key) == nil, let legacy = defaults.data(forKey: legacyStateKey(id)) {
+            defaults.set(legacy, forKey: key)
+            defaults.removeObject(forKey: legacyStateKey(id))
+        }
+        guard let data = defaults.data(forKey: key),
               let value = try? JSONDecoder().decode(Value.self, from: data) else { return Value(on: false, status: nil) }
         return value
     }
 
     static func set(_ id: String, _ value: Value) {
-        if let data = try? JSONEncoder().encode(value) { defaults.set(data, forKey: "state.\(id)") }
+        if let data = try? JSONEncoder().encode(value) { defaults.set(data, forKey: "firstlight.quick-controls.state.\(id)") }
         ControlCenter.shared.reloadControls(ofKind: kind(id))
     }
 
@@ -45,9 +56,16 @@ enum FirstlightQuickControlStore {
 
     static func takeAll() -> [[String: Any]] {
         lock.withLock {
+            // Another plugin may have written to the unprefixed queue too, so take only entries
+            // shaped like a control press and leave the rest where they are.
+            let legacy = defaults.array(forKey: legacyQueueKey) as? [[String: Any]] ?? []
+            let isPress = { (entry: [String: Any]) in entry["control"] is String && entry["widget"] == nil && entry["key"] == nil }
+            let others = legacy.filter { !isPress($0) }
+            if others.isEmpty { defaults.removeObject(forKey: legacyQueueKey) } else if others.count != legacy.count { defaults.set(others, forKey: legacyQueueKey) }
+
             let entries = defaults.array(forKey: queueKey) as? [[String: Any]] ?? []
             defaults.removeObject(forKey: queueKey)
-            return entries
+            return legacy.filter(isPress) + entries
         }
     }
 

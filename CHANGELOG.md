@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- iOS: control state and queued presses now use keys prefixed `firstlight.quick-controls.` in the App Group, so other Firstlight plugins sharing the group, such as Widgets, can't take Quick Controls' queued presses or have theirs taken. An update from beta1 keeps each control's state and runs the presses queued before it, taking only entries that are control presses from the old shared queue.
+
 ## 1.0.0-beta1 - 2026-12-12
 
 - Control Center controls on iOS and Quick Settings tiles on Android, defined in `config/quick-controls.php`: toggles and buttons with a title, icon and status line, up to five.
