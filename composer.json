@@ -1,0 +1,50 @@
+{
+    "name": "firstlightui/quick-controls",
+    "description": "Control Center controls on iOS and Quick Settings tiles on Android for NativePHP Mobile, with presses that run PHP while the app is closed.",
+    "type": "nativephp-plugin",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "nativephp/mobile": "^4.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "FirstlightUI\\QuickControls\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "FirstlightUI\\QuickControls\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "FirstlightUI\\QuickControls\\QuickControlsServiceProvider"
+            ],
+            "aliases": {
+                "QuickControls": "FirstlightUI\\QuickControls\\Facades\\QuickControls"
+            }
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    },
+    "minimum-stability": "stable",
+    "require-dev": {
+        "pestphp/pest": "^5.0",
+        "orchestra/testbench": "^11.0",
+        "larastan/larastan": "^3.13",
+        "laravel/pint": "^1.27"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "lint": "pint --test",
+        "analyse": "phpstan analyse --no-progress --memory-limit=1G"
+    }
+}

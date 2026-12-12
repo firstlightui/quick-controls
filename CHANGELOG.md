@@ -1,0 +1,9 @@
+# Changelog
+
+## 1.0.0-beta1 - 2026-12-12
+
+- Control Center controls on iOS and Quick Settings tiles on Android, defined in `config/quick-controls.php`: toggles and buttons with a title, icon and status line, up to five.
+- iOS: a WidgetKit extension target added to NativePHP's Xcode project at build time, sharing control state with the app through an App Group.
+- Android: a Quick Settings tile service declared per control at build time.
+- Presses run an invokable PHP class, starting the app's PHP in the background when the app is closed, and queue for the next launch when PHP can't start. `unlock` asks for the passcode first on a locked phone.
+- `QuickControls::set()` and `state()` change and read what a control shows.

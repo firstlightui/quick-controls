@@ -1,0 +1,100 @@
+# Firstlight Quick Controls
+
+Quick Controls lets people control your NativePHP Mobile app from outside it: Control Center controls on iOS and Quick Settings tiles on Android, defined once in `config/quick-controls.php`.
+
+- **Toggles and buttons:** a toggle is on or off, and a button runs an action. Each can show a short status line, such as "Taking patients".
+- **Presses run PHP with the app closed:** each control names an invokable PHP class. When someone presses it, the system starts the app's PHP in the background, runs the action, and shows the state it returns. If PHP can't start, the press is queued and runs on the next launch.
+- **Unlock first:** with `unlock`, iOS and Android ask for the passcode before a press on a locked phone runs.
+
+Free and MIT licensed. Composer package `firstlightui/quick-controls`, PHP namespace `FirstlightUI\QuickControls`, Kotlin package `dev.firstlightui.plugins.quick_controls`. Requires PHP 8.4 or later, `nativephp/mobile` ^4.9, Android 8 (API 26) or later and iOS 18 or later.
+
+**This is a beta.** It has run on the iOS 27 simulator and the Android 17 emulator. It has not yet run on a physical device or in a signed release build.
+
+## What this does not do
+
+- **Add controls at runtime.** iOS and Android both need each control compiled into the app, so controls come from config and change on the next build. Up to five.
+- **Lock Screen or Action button placement on its own.** iOS lets people put the same controls on the Lock Screen and Action button; the plugin doesn't add anything for that, and it hasn't been checked.
+- **Push updates.** A control shows what the app last set. Updating it from a server is not built yet.
+
+## Install
+
+```bash
+composer require firstlightui/quick-controls
+php artisan native:plugin:register firstlightui/quick-controls
+php artisan vendor:publish --tag=quick-controls-config
+```
+
+There is nothing to add to Xcode or `AndroidManifest.xml` yourself. On every `native:run` and `native:build`, the plugin's build hook adds a WidgetKit extension with one control per entry on iOS, and a Quick Settings tile service per entry on Android.
+
+### iOS signing
+
+The extension is an app of its own inside yours, with the bundle ID `<app id>.quickcontrols`, and both share the App Group `group.<app id>`, where control state lives. Simulators and development builds sign automatically. Release builds need the App Group registered and assigned to both identifiers, and a provisioning profile for the extension: [Share Receiver's README](https://github.com/firstlightui/share-receiver#release-builds) walks through the same steps. Name the extension's profile in the build environment:
+
+```dotenv
+QUICK_CONTROLS_IOS_PROVISIONING_PROFILE="<extension profile name>"
+```
+
+Exporting an App Store build that embeds an extension needs NativePHP support that is in review in [NativePHP/mobile-air#696](https://github.com/NativePHP/mobile-air/pull/696) and [#794](https://github.com/NativePHP/mobile-air/pull/794).
+
+## Define controls
+
+```php
+// config/quick-controls.php
+'controls' => [
+    'clinic.open' => [
+        'type' => 'toggle',
+        'title' => 'Clinic open',
+        'action' => App\Actions\ToggleClinic::class,
+        'icon' => 'door.left.hand.open',   // SF Symbol on iOS
+        'android_icon' => 'power',          // power, schedule, play or check
+        'unlock' => true,
+    ],
+    'visits.start' => [
+        'type' => 'button',
+        'title' => 'Start visit',
+        'action' => App\Actions\StartVisit::class,
+        'icon' => 'stethoscope',
+        'android_icon' => 'play',
+    ],
+],
+```
+
+## Handle a press
+
+The action receives a `ControlPress` and returns the `ControlState` the control shows next. For a toggle, `$press->on` is the value the person switched it to; for a button it is null.
+
+```php
+use FirstlightUI\QuickControls\ControlPress;
+use FirstlightUI\QuickControls\ControlState;
+
+final class ToggleClinic
+{
+    public function __invoke(ControlPress $press): ControlState
+    {
+        // Tell your server here.
+        return new ControlState($press->on, $press->on ? 'Taking patients' : 'Closed');
+    }
+}
+```
+
+The action runs in the app's PHP, in the background when the app is closed, so keep it short. Format times in the person's timezone: the app's `app.timezone` is usually UTC. `$press->queued` is true when PHP couldn't start at the time of the press and the action runs on the next launch instead; `$press->pressedAt` is when it was pressed. An action that returns nothing leaves a toggle at the value the person chose.
+
+## Change a control from the app
+
+When something in the app changes what a control shows, set its state:
+
+```php
+use FirstlightUI\QuickControls\ControlState;
+use FirstlightUI\QuickControls\Facades\QuickControls;
+
+QuickControls::set('clinic.open', ControlState::on('Taking patients'));
+
+QuickControls::state('clinic.open');   // what the control shows now
+```
+
+## Development
+
+```bash
+composer test && composer lint && composer analyse
+resources/android/gradlew -p resources/android compileHostCheckKotlin   # needs ANDROID_HOME with platform 36
+```

@@ -1,0 +1,45 @@
+{
+    "name": "firstlightui/quick-controls",
+    "description": "Control Center controls on iOS and Quick Settings tiles on Android for NativePHP Mobile.",
+    "namespace": "FirstlightQuickControls",
+    "platforms": ["android", "ios"],
+    "bridge_functions": [
+        {
+            "name": "QuickControls.Set",
+            "ios": "QuickControlsFunctions.Set",
+            "android": "dev.firstlightui.plugins.quick_controls.QuickControlsFunctions.Set",
+            "description": "Change whether a control is on and its status line."
+        },
+        {
+            "name": "QuickControls.Get",
+            "ios": "QuickControlsFunctions.Get",
+            "android": "dev.firstlightui.plugins.quick_controls.QuickControlsFunctions.Get",
+            "description": "What a control shows now."
+        },
+        {
+            "name": "QuickControls.TakeQueued",
+            "ios": "QuickControlsFunctions.TakeQueued",
+            "android": "dev.firstlightui.plugins.quick_controls.QuickControlsFunctions.TakeQueued",
+            "description": "Return the presses PHP could not run when they happened, oldest first, and empty the queue."
+        }
+    ],
+    "hooks": {
+        "post_compile": "nativephp:quick-controls:compile"
+    },
+    "android": {
+        "min_version": 26,
+        "permissions": [],
+        "dependencies": {
+            "implementation": []
+        }
+    },
+    "ios": {
+        "min_version": "18.0",
+        "permissions": [],
+        "dependencies": {
+            "swift_packages": [],
+            "pods": []
+        }
+    },
+    "service_provider": "FirstlightUI\\QuickControls\\QuickControlsServiceProvider"
+}
