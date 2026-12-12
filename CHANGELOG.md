@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `ControlPush::message()` builds a Firebase Cloud Messaging data message that sets a control's state from a server. An FCM push plugin such as nativephp/mobile-firebase dispatches it in the app's PHP, in the background when the app is closed.
 - iOS: control state and queued presses now use keys prefixed `firstlight.quick-controls.` in the App Group, so other Firstlight plugins sharing the group, such as Widgets, can't take Quick Controls' queued presses or have theirs taken. An update from beta1 keeps each control's state and runs the presses queued before it, taking only entries that are control presses from the old shared queue.
 
 ## 1.0.0-beta1 - 2026-12-12

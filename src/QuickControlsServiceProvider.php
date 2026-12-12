@@ -6,10 +6,12 @@ namespace FirstlightUI\QuickControls;
 
 use FirstlightUI\QuickControls\Console\CompileQuickControlsCommand;
 use FirstlightUI\QuickControls\Console\RunControlCommand;
+use FirstlightUI\QuickControls\Events\ControlPushed;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Native\Mobile\Events\App\AppForegrounded;
 use Native\Mobile\Events\Screen\ScreenMounted;
+use Throwable;
 
 final class QuickControlsServiceProvider extends ServiceProvider
 {
@@ -40,6 +42,15 @@ final class QuickControlsServiceProvider extends ServiceProvider
 
         Event::listen(AppForegrounded::class, function (): void {
             $this->app->make(QuickControls::class)->runQueuedPresses();
+        });
+
+        // A state a server pushed, dispatched by an FCM push plugin in the app's PHP.
+        Event::listen(ControlPushed::class, function (ControlPushed $pushed): void {
+            try {
+                $this->app->make(QuickControls::class)->set($pushed->control, new ControlState($pushed->on, $pushed->status));
+            } catch (Throwable $e) {
+                report($e);
+            }
         });
 
         // Run by the native side through NativePHP's in-app runtimes, which are not always marked

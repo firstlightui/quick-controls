@@ -14,7 +14,6 @@ Free and MIT licensed. Composer package `firstlightui/quick-controls`, PHP names
 
 - **Add controls at runtime.** iOS and Android both need each control compiled into the app, so controls come from config and change on the next build. Up to five.
 - **Lock Screen or Action button placement on its own.** iOS lets people put the same controls on the Lock Screen and Action button; the plugin doesn't add anything for that, and it hasn't been checked.
-- **Push updates.** A control shows what the app last set. Updating it from a server is not built yet.
 
 ## Install
 
@@ -91,6 +90,21 @@ QuickControls::set('clinic.open', ControlState::on('Taking patients'));
 
 QuickControls::state('clinic.open');   // what the control shows now
 ```
+
+## Update a control from your server
+
+A server sends a control's new state through Firebase Cloud Messaging. The phone needs an FCM push plugin that dispatches data messages in the app's PHP, such as [nativephp/mobile-firebase](https://nativephp.com/plugins/nativephp/mobile-firebase). It starts the app's PHP in the background, even when the app is closed, and this plugin shows the state.
+
+```php
+use FirstlightUI\QuickControls\ControlPush;
+use FirstlightUI\QuickControls\ControlState;
+
+$message = ControlPush::message('clinic.open', ControlState::off('Closed by reception'));
+
+// Send ['message' => $message + ['token' => $fcmToken]] to the FCM v1 API.
+```
+
+`message()` builds a data-only message, so nothing appears in the notification shade. iOS delivers background pushes when it judges best and not at all after the person force-quits the app, so a pushed update can arrive late. Android delivers them at once.
 
 ## Development
 
