@@ -55,6 +55,10 @@ final class QuickControls
     {
         $control = $this->control($press->control);
 
+        if ($control->action === null) {
+            return new ControlState(false);
+        }
+
         if (! class_exists($control->action)) {
             throw new InvalidArgumentException("The action [{$control->action}] for control [{$control->id}] does not exist.");
         }

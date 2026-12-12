@@ -167,3 +167,34 @@ struct FirstlightQuickUnlockedButtonIntent: LiveActivityIntent {
         return .result()
     }
 }
+
+/// A button that opens the app at a path, running the control's PHP action first when it has one.
+/// iOS opens the app to run it, so it always runs in the app's process, never in the extension.
+struct FirstlightQuickOpenIntent: AppIntent {
+    static let title: LocalizedStringResource = "Open"
+    static let isDiscoverable = false
+    static let openAppWhenRun = true
+
+    @Parameter(title: "Control") var control: String
+    @Parameter(title: "Path") var path: String
+    @Parameter(title: "Runs action") var runs: Bool
+
+    init() {}
+    init(control: String, path: String, runs: Bool) {
+        self.control = control
+        self.path = path
+        self.runs = runs
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        #if !FIRSTLIGHT_QUICK_CONTROLS_EXTENSION
+        if runs { await FirstlightQuickControlPresses.run(control, on: nil) }
+        // No host, so NativePHP's deep-link router keeps the path as the route.
+        if path.hasPrefix("/"), !path.hasPrefix("//"), let url = URL(string: "firstlight-control://" + path) {
+            DeepLinkRouter.shared.handle(url: url)
+        }
+        #endif
+        return .result()
+    }
+}

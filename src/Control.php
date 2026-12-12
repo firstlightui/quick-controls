@@ -20,10 +20,11 @@ final readonly class Control
         public string $id,
         public bool $toggle,
         public string $title,
-        public string $action,
+        public ?string $action,
         public string $icon,
         public string $androidIcon,
         public bool $unlock,
+        public ?string $open = null,
     ) {}
 
     /**
@@ -66,10 +67,18 @@ final readonly class Control
             throw new InvalidArgumentException("Control [{$id}] needs a title of 1 to 40 characters.");
         }
 
+        $open = $config['open'] ?? null;
+
+        if ($open !== null && ($type === 'toggle' || ! is_string($open) || preg_match('#^/(?!/)\S{0,199}$#', $open) !== 1)) {
+            throw new InvalidArgumentException("Control [{$id}] has open [".(is_string($open) ? $open : gettype($open)).']: use an app path starting with a single /, on a button.');
+        }
+
         $action = $config['action'] ?? null;
 
-        if (! is_string($action) || $action === '') {
-            throw new InvalidArgumentException("Control [{$id}] needs an action class.");
+        if ($action === null && $open !== null) {
+            // A button that only opens the app.
+        } elseif (! is_string($action) || $action === '') {
+            throw new InvalidArgumentException("Control [{$id}] needs an action class, or an open path.");
         }
 
         $icon = (string) ($config['icon'] ?? ($type === 'toggle' ? 'power' : 'bolt.fill'));
@@ -84,6 +93,6 @@ final readonly class Control
             throw new InvalidArgumentException("Control [{$id}] has android_icon [{$androidIcon}]: use one of ".implode(', ', self::ANDROID_ICONS).'.');
         }
 
-        return new self($id, $type === 'toggle', $title, $action, $icon, $androidIcon, (bool) ($config['unlock'] ?? false));
+        return new self($id, $type === 'toggle', $title, $action, $icon, $androidIcon, (bool) ($config['unlock'] ?? false), $open);
     }
 }

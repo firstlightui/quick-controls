@@ -58,6 +58,21 @@ NativePHP Mobile 4.9 can't yet export an App Store build that keeps an extension
 ],
 ```
 
+## Open the app
+
+A button with `open` opens the app at an app path. When it also has an `action`, the action runs first, so the screen it opens can show the result. Toggles can't open the app.
+
+```php
+'schedule.today' => [
+    'title' => 'Today',
+    'open' => '/today',            // a path starting with a single /
+    'icon' => 'calendar',
+    'android_icon' => 'schedule',
+],
+```
+
+On iOS the control opens the app and NativePHP routes to the path, as a deep link would, so route middleware runs. On Android the tile opens the app at the path and closes Quick Settings. A locked phone asks for the passcode before the app opens.
+
 ## Handle a press
 
 The action receives a `ControlPress` and returns the `ControlState` the control shows next. For a toggle, `$press->on` is the value the person switched it to; for a button it is null.

@@ -140,7 +140,9 @@ PLIST;
             $id = $literal($control->id);
             $title = $literal($control->title);
             $icon = $literal($control->icon);
-            $intent = 'FirstlightQuick'.($control->unlock ? 'Unlocked' : '').($control->toggle ? 'Toggle' : 'Button')."Intent(control: {$id})";
+            $intent = $control->open !== null
+                ? "FirstlightQuickOpenIntent(control: {$id}, path: {$literal($control->open)}, runs: ".($control->action !== null ? 'true' : 'false').')'
+                : 'FirstlightQuick'.($control->unlock ? 'Unlocked' : '').($control->toggle ? 'Toggle' : 'Button')."Intent(control: {$id})";
 
             $template = $control->toggle
                 ? "            ControlWidgetToggle({$title}, isOn: value.on, action: {$intent}) { isOn in\n"

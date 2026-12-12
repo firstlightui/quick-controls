@@ -51,6 +51,8 @@ final class AndroidTiles
                 .$meta('dev.firstlightui.quick_controls.id', $control->id)
                 .$meta('dev.firstlightui.quick_controls.toggle', $control->toggle ? 'true' : 'false')
                 .$meta('dev.firstlightui.quick_controls.unlock', $control->unlock ? 'true' : 'false')
+                .($control->open !== null ? $meta('dev.firstlightui.quick_controls.open', $control->open) : '')
+                .$meta('dev.firstlightui.quick_controls.runs', $control->action !== null ? 'true' : 'false')
                 ."\n        </service>";
         }
 

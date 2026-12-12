@@ -19,13 +19,15 @@ import java.util.UUID
  * background when the app is closed, and when it can't, the press is queued for the next launch.
  */
 open class QuickControlTile : TileService() {
-    data class Definition(val id: String, val toggle: Boolean, val unlock: Boolean)
+    data class Definition(val id: String, val toggle: Boolean, val unlock: Boolean, val open: String? = null, val runs: Boolean = true)
 
     companion object {
         private const val TAG = "QuickControls"
         private const val RESULT_PREFIX = "quick-controls-result:"
         private const val PREFERENCES = "firstlight_quick_controls"
         private const val QUEUE_KEY = "queued"
+        private const val MAIN_ACTIVITY = "com.nativephp.mobile.ui.MainActivity"
+        private const val LINK_SCHEME = "firstlight-control"
         const val SLOTS = 5
         private val runLock = Any()
 
@@ -41,7 +43,11 @@ open class QuickControlTile : TileService() {
             // Android parses android:value="true" in meta-data as a Boolean, not a String.
             @Suppress("DEPRECATION")
             fun flag(name: String) = meta.get(name)?.toString() == "true"
-            return Definition(id, flag("dev.firstlightui.quick_controls.toggle"), flag("dev.firstlightui.quick_controls.unlock"))
+            return Definition(
+                id, flag("dev.firstlightui.quick_controls.toggle"), flag("dev.firstlightui.quick_controls.unlock"),
+                meta.getString("dev.firstlightui.quick_controls.open"),
+                meta.get("dev.firstlightui.quick_controls.runs")?.toString() != "false",
+            )
         }
 
         /** The declared tile showing this control, if any. */
@@ -131,7 +137,31 @@ open class QuickControlTile : TileService() {
     override fun onClick() {
         super.onClick()
         val control = definition ?: return
+        if (control.open != null) return open(control)
         if (control.unlock && isLocked) unlockAndRun { press(control) } else press(control)
+    }
+
+    /** Runs the action, if any, in the background and opens the app at the control's path. */
+    private fun open(control: Definition) {
+        if (control.runs) {
+            val context = applicationContext
+            Thread {
+                try { run(context, control.id, null) } catch (e: Exception) { Log.w(TAG, "Quick control ${control.id} failed", e) }
+            }.start()
+        }
+        val path = control.open ?: return
+        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("$LINK_SCHEME://$path"))
+            .setClassName(this, MAIN_ACTIVITY)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        // Android asks for the passcode first on a locked phone.
+        if (Build.VERSION.SDK_INT >= 34) {
+            val pending = android.app.PendingIntent.getActivity(this, control.id.hashCode(), intent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
+            startActivityAndCollapse(pending)
+        } else {
+            @Suppress("DEPRECATION")
+            startActivityAndCollapse(intent)
+        }
     }
 
     private fun press(control: Definition) {

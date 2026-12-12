@@ -12,6 +12,8 @@ return [
     |   icon          an SF Symbol on iOS, such as 'door.left.hand.open'
     |   android_icon  one of 'power', 'schedule', 'play' or 'check'
     |   unlock        ask the person to unlock the phone before the action runs
+    |   open          buttons only: an app path such as '/today' to open the app at, after the
+    |                 action runs; with open, the action is optional
     |
     | Example:
     |   'clinic.open' => [

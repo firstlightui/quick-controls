@@ -69,4 +69,23 @@ it('refuses controls the platforms can\'t show', function (array $controls) {
     'no action' => [['a' => ['title' => 'x']]],
     'an Android icon the plugin lacks' => [['a' => ['title' => 'x', 'action' => 'X', 'android_icon' => 'rocket']]],
     'an id with capitals' => [['Clinic' => ['title' => 'x', 'action' => 'X']]],
+    'open on a toggle' => [['a' => ['type' => 'toggle', 'title' => 'x', 'action' => 'X', 'open' => '/a']]],
+    'open that is not an app path' => [['a' => ['title' => 'x', 'open' => 'https://example.com']]],
+    'open to another host' => [['a' => ['title' => 'x', 'open' => '//example.com']]],
 ]);
+
+it('opens the app at a path from a button, running its action only when it has one', function () {
+    $controls = Control::all([
+        'schedule.open' => ['title' => 'Today', 'open' => '/today'],
+        'visits.start' => ['title' => 'Start visit', 'action' => 'App\\Start', 'open' => '/visit'],
+    ]);
+    $swift = IosControlsExtension::swift($controls);
+    $manifest = AndroidTiles::manifest((string) file_get_contents(dirname(__DIR__, 2).'/vendor/nativephp/mobile/resources/androidstudio/app/src/main/AndroidManifest.xml'), $controls);
+
+    expect($controls[0]->action)->toBeNull()
+        ->and($swift)->toContain('FirstlightQuickOpenIntent(control: "schedule.open", path: "/today", runs: false)')
+        ->and($swift)->toContain('FirstlightQuickOpenIntent(control: "visits.start", path: "/visit", runs: true)')
+        ->and($manifest)->toContain('android:name="dev.firstlightui.quick_controls.open" android:value="/today"')
+        ->and($manifest)->toContain('android:name="dev.firstlightui.quick_controls.runs" android:value="false"')
+        ->and(simplexml_load_string($manifest))->not->toBeFalse();
+});
